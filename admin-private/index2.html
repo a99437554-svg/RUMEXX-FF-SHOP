@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUMEX — админка (НЕ ПУБЛИКОВАТЬ)</title>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:20px auto;padding:0 14px;background:#0b1026;color:#fff}
+h2{margin-top:28px}input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334;font-size:16px;box-sizing:border-box}
+button{background:#22d3ee;color:#000;font-weight:800;border:0;cursor:pointer}.out{padding:14px;background:#1b2250;border-radius:10px;font-size:20px;font-weight:800;word-break:break-all;min-height:24px}
+.ok{color:#34d399}.bad{color:#f87171}small{color:#9aa}</style></head><body>
+<h1>🔐 RUMEX — админка</h1><small>Этот файл НЕ загружай на сайт. Храни только у себя.</small>
+<h2>1. Код пополнения баланса</h2>
+<small>Клиент перевёл деньги и прислал чек → введи сумму и его ID → отправь ему код.</small>
+<input id="a1" inputmode="decimal" placeholder="Сумма, смн. (например 50)"><input id="i1" inputmode="numeric" placeholder="ID аккаунта клиента">
+<button onclick="mk()">Создать код</button><div class="out" id="o1"></div>
+<h2>2. Проверка оплаты с баланса</h2>
+<small>Из WhatsApp-заказа: номер заказа, сумма, ID и «Код оплаты».</small>
+<input id="n2" placeholder="Номер заказа (например NY123456)"><input id="p2" inputmode="decimal" placeholder="Сумма заказа (например 27.95)"><input id="i2" inputmode="numeric" placeholder="ID аккаунта"><input id="t2" placeholder="Код оплаты">
+<button onclick="vf()">Проверить</button><div class="out" id="o2"></div>
+<script>
+const SECRET='RX-B0B5419C0B173DFD'; // должен совпадать с SECRET в js/app.js
+function h(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+return (4294967296*(2097151&b)+(a>>>0)).toString(36).toUpperCase().padStart(8,'0').slice(0,8);}
+const $=id=>document.getElementById(id);
+function mk(){const a=parseFloat($('a1').value.replace(',','.')),id=$('i1').value.replace(/\s+/g,'');
+if(!(a>0)||!/^\d{6,14}$/.test(id)){$('o1').textContent='Проверь сумму и ID';return;}
+const amt=Math.round(a*100)/100;let n='';const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let i=0;i<6;i++)n+=c[Math.floor(Math.random()*c.length)];
+const code=amt+'-'+n+'-'+h(SECRET+'|c|'+amt+'|'+n+'|'+id);$('o1').textContent=code;
+try{const l=JSON.parse(localStorage.getItem('log')||'[]');l.push(new Date().toLocaleString()+' '+id+' '+code);localStorage.setItem('log',JSON.stringify(l));}catch(e){}}
+function vf(){const no=$('n2').value.trim().toUpperCase(),p=parseFloat($('p2').value.replace(',','.')),id=$('i2').value.replace(/\s+/g,''),t=$('t2').value.trim().toUpperCase();
+const ok=h(SECRET+'|p|'+no+'|'+p.toFixed(2)+'|'+id)===t;$('o2').innerHTML=ok?'<span class="ok">✅ Оплата настоящая</span>':'<span class="bad">❌ Код не совпадает — не выдавай алмазы</span>';}
+</script></body></html>
